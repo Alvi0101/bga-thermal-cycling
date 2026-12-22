@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+# ANSYS project and result files are too large for GitHub
+*_files/
+*.wbpj
+*.rst
+*.db

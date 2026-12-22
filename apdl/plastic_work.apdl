@@ -1,0 +1,28 @@
+! Volume-averaged plastic work per cycle in the 25 um layer of the corner solder ball.
+! Add as an APDL command object under Solution in ANSYS Mechanical. Needs a named
+! selection called CORNER_LAYER and results stored at every substep.
+
+CMSEL,S,CORNER_LAYER                  ! the corner_layer named selection
+*GET,CTYP,COMP,CORNER_LAYER,TYPE      ! 1 = node component, 2 = element component
+*IF,CTYP,EQ,1,THEN
+  ESLN,S,1                            ! keep elements whose nodes all lie in the layer
+*ENDIF
+
+*DIM,WAVG,ARRAY,3
+*DO,K,1,3
+  SET,,,,,4200*K                      ! end of cycle K: 4200, 8400, 12600 s
+  ETABLE,EVOL,VOLU                    ! element volume
+  ETABLE,EPLW,NL,PLWK                 ! accumulated plastic work density
+  SMULT,WV,EPLW,EVOL                  ! work density x volume
+  SSUM
+  *GET,SUMWV,SSUM,,ITEM,WV
+  *GET,SUMV,SSUM,,ITEM,EVOL
+  WAVG(K) = SUMWV/SUMV                ! volume-weighted average at end of cycle K
+*ENDDO
+
+my_w3  = WAVG(3)                      ! total after 3 cycles
+my_dw1 = WAVG(1)                      ! cycle 1
+my_dw2 = WAVG(2) - WAVG(1)            ! cycle 2
+my_dw3 = WAVG(3) - WAVG(2)            ! cycle 3: the reliability metric
+my_vol = SUMV                         ! layer volume check
+ALLSEL
